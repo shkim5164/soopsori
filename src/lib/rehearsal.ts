@@ -68,11 +68,11 @@ export async function exchangeRehearsalCode(code: string, verifier: string) {
 export async function rehearsalMember(token: string) {
   const credential = await prisma.rehearsalCredential.findFirst({
     where: { tokenHash: hash(token), challenge: null, expiresAt: { gt: new Date() } },
-    select: { grant: { select: { user: { select: { id: true, username: true, name: true } } } } },
+    select: { grant: { select: { user: { select: { id: true, username: true, name: true, role: true } } } } },
   });
   if (!credential) return null;
-  const { id, username, name } = credential.grant.user;
-  return { id, name: name || username };
+  const { id, username, name, role } = credential.grant.user;
+  return { id, name: name || username, isAdmin: role === "ADMIN" };
 }
 
 export async function endRehearsalSession(token: string) {

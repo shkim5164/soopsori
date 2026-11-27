@@ -31,6 +31,7 @@ async function loadModule(path, imports) {
   return exports;
 }
 const issuer = await loadModule("../src/lib/rehearsal.ts", { "@/lib/prisma": { prisma } });
+const sessionRoute = await loadModule("../src/app/api/rehearsal/session/route.ts", { "@/lib/rehearsal": issuer });
 let actor;
 const admin = await loadModule("../src/app/api/admin/members/[id]/rehearsal/route.ts", {
   "@/lib/prisma": { prisma }, "@/lib/rehearsal": issuer, "@/auth": { auth: async () => actor },
@@ -54,10 +55,10 @@ const expire = token => prisma.rehearsalCredential.update({
 
 await pool.query(`CREATE SCHEMA "${schema}"`);
 try {
-  await pool.query('CREATE TABLE "User" ("id" TEXT PRIMARY KEY, "name" TEXT, "username" TEXT NOT NULL)');
+  await pool.query('CREATE TABLE "User" ("id" TEXT PRIMARY KEY, "name" TEXT, "username" TEXT NOT NULL, "role" TEXT NOT NULL)');
   const change = await readFile(new URL("../prisma/changes/20261127_rehearsal_access.sql", import.meta.url), "utf8");
   await pool.query(change);
-  await pool.query('INSERT INTO "User" ("id", "username") VALUES ($1, $2)', [userId, "member-one"]);
+  await pool.query('INSERT INTO "User" ("id", "username", "role") VALUES ($1, $2, $3)', [userId, "member-one", "MEMBER"]);
 
   assert.equal(await issue(), null);
   assert.equal(await setAccess(true), 401);
@@ -74,9 +75,21 @@ try {
   const tokens = exchanges.filter(Boolean);
   assert.equal(tokens.length, 1);
   const [token] = tokens;
-  const member = await issuer.rehearsalMember(token);
-  assert.equal(member.id, userId);
-  assert.equal(member.name, "member-one");
+  const sessionRequest = (authorization) => sessionRoute.POST(new Request(clubOrigin + "/api/rehearsal/session", {
+    method: "POST", headers: { Authorization: authorization, "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  }));
+  assert.equal((await sessionRequest("")).status, 401);
+  async function assertRole(isAdmin) {
+    const result = await sessionRequest("Bearer " + env.REHEARSAL_SSO_SECRET);
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), { id: userId, name: "member-one", isAdmin });
+  }
+  await assertRole(false);
+  await pool.query('UPDATE "User" SET "role" = $1 WHERE "id" = $2', ["ADMIN", userId]);
+  await assertRole(true);
+  await pool.query('UPDATE "User" SET "role" = $1 WHERE "id" = $2', ["MEMBER", userId]);
+  await assertRole(false);
 
   const expiredCode = await issue();
   await expire(expiredCode);
