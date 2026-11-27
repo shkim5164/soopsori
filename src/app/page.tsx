@@ -5,7 +5,6 @@ import { formatDate } from "@/lib/constants";
 
 export default async function HomePage() {
   const session = await auth();
-  const rehearsalHref = session?.user.rehearsalHref;
 
   // 다음 모임
   const nextMeeting = await prisma.meeting.findFirst({
@@ -72,13 +71,6 @@ export default async function HomePage() {
             <Link href="/login" className="neo-btn neo-btn-primary text-xl px-8 py-4">
               JOIN THE CREW
             </Link>
-          </div>
-        )}
-        {rehearsalHref && (
-          <div className="mt-8">
-            <a href={rehearsalHref} className="neo-btn neo-btn-primary text-xl px-8 py-4">
-              합주 싱크 연습
-            </a>
           </div>
         )}
       </div>
