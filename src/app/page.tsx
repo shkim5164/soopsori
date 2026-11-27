@@ -2,9 +2,14 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import Link from "next/link";
 import { formatDate } from "@/lib/constants";
+import { rehearsalAppOrigin } from "@/lib/rehearsal";
 
 export default async function HomePage() {
   const session = await auth();
+  const rehearsalOrigin = rehearsalAppOrigin();
+  const rehearsalGrant = session?.user.id && rehearsalOrigin
+    ? await prisma.rehearsalGrant.findUnique({ where: { userId: session.user.id }, select: { userId: true } })
+    : null;
 
   // 다음 모임
   const nextMeeting = await prisma.meeting.findFirst({
@@ -71,6 +76,13 @@ export default async function HomePage() {
             <Link href="/login" className="neo-btn neo-btn-primary text-xl px-8 py-4">
               JOIN THE CREW
             </Link>
+          </div>
+        )}
+        {rehearsalGrant && (
+          <div className="mt-8">
+            <a href={`${rehearsalOrigin}/api/soopsori/start`} className="neo-btn neo-btn-primary text-xl px-8 py-4">
+              합주 연습실
+            </a>
           </div>
         )}
       </div>

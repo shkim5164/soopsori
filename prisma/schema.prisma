@@ -28,6 +28,7 @@ model User {
   role          String    @default("MEMBER") // MEMBER | ADMIN
   createdAt     DateTime  @default(now())
 
+  rehearsalGrant      RehearsalGrant?
   bands               Band[] @relation("BandCreator")
   bandMemberships     BandMember[]
   songs               Song[]
@@ -46,6 +47,23 @@ model User {
   createdStudios      Studio[]
   createdClasses      Class[] @relation("ClassCreator")
   participatedClasses ClassParticipant[] @relation("ClassParticipantUser")
+}
+
+model RehearsalGrant {
+  userId      String                @id
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentials RehearsalCredential[]
+}
+
+model RehearsalCredential {
+  tokenHash String         @id
+  challenge String?        // Set for a pending code, cleared when exchanged for a session
+  expiresAt DateTime
+  userId    String
+  grant     RehearsalGrant @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
 }
 
 model Song {

@@ -13,6 +13,7 @@
 | 클래스 | `src/app/classes` | `src/app/classes/actions.ts` (Server Actions) |
 | 회원·프로필·포인트 | `src/app/members`, `src/app/profile` | `src/app/api/members` |
 | 관리자 | `src/app/admin` | `src/app/api/admin` |
+| 합주 연습실 입장 권한 | 홈의 합주 연습실 버튼, 관리자 회원 목록 | `src/app/api/admin/members/[id]/rehearsal`, `src/app/api/rehearsal`, `src/lib/rehearsal.ts` |
 | 합주실·리뷰·지도 | `src/app/studios` | `src/app/api/studios`, 지도 스크립트는 `src/app/layout.tsx` |
 | 공지·알림 | `src/app/notices`, `src/components/Navbar.tsx` | `src/app/api/notices`, `src/app/api/notifications` |
 | 업로드·리치 텍스트 | `src/components/RichTextEditor.tsx` | `src/app/api/upload` (Vercel Blob) |

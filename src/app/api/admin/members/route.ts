@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { rehearsalAppOrigin } from "@/lib/rehearsal";
 
 // GET /api/admin/members - 어드민용 회원 목록 조회 (관리자 권한 확인)
 export async function GET() {
@@ -11,6 +12,7 @@ export async function GET() {
       return NextResponse.json({ error: "권한이 없습니다." }, { status: 403 });
     }
 
+    const rehearsalEnabled = !!rehearsalAppOrigin();
     const members = await prisma.user.findMany({
       select: {
         id: true,
@@ -21,6 +23,7 @@ export async function GET() {
         position: true,
         points: true,
         role: true,
+        rehearsalGrant: rehearsalEnabled && { select: { userId: true } },
         createdAt: true,
         songs: { select: { id: true, title: true } },
         songSessions: { select: { song: { select: { id: true, title: true } } } },
@@ -35,7 +38,10 @@ export async function GET() {
       orderBy: { createdAt: "desc" }, // 최신 가입순이나 이름순 등 적절히 정렬
     });
 
-    return NextResponse.json(members);
+    return NextResponse.json(members.map(({ rehearsalGrant, ...member }) => ({
+      ...member,
+      rehearsalAllowed: rehearsalEnabled ? !!rehearsalGrant : null,
+    })));
   } catch (error) {
     console.error("Failed to fetch members for admin:", error);
     return NextResponse.json({ error: "서버 오류" }, { status: 500 });

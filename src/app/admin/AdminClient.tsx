@@ -5,6 +5,7 @@ import PositionBadges from "@/components/PositionBadges";
 import PositionPicker from "@/components/PositionPicker";
 import { parsePositions, stringifyPositions } from "@/lib/constants";
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
 
 interface Member {
   id: string;
@@ -15,6 +16,7 @@ interface Member {
   position: string | null;
   points: number;
   role: string;
+  rehearsalAllowed: boolean | null;
   songs: { id: string; title: string }[];
   songSessions: { song: { id: string; title: string } }[];
   meetingAttendances: { meeting: { id: string; title: string } }[];
@@ -27,6 +29,7 @@ interface Member {
 export default function AdminClient() {
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
+  const [updatingRehearsal, setUpdatingRehearsal] = useState<string | null>(null);
   const [editingPoints, setEditingPoints] = useState<{ [key: string]: number }>({});
   const [editReason, setEditReason] = useState<{ [key: string]: string }>({});
 
@@ -91,7 +94,7 @@ export default function AdminClient() {
       if (res.ok) {
         alert("포인트가 성공적으로 업데이트되었습니다.");
         const updatedUser = await res.json();
-        setMembers(members.map(m => m.id === id ? { ...m, points: updatedUser.points } : m));
+        setMembers(current => current.map(m => m.id === id ? { ...m, points: updatedUser.points } : m));
         setEditingPoints(prev => {
           const newState = { ...prev };
           delete newState[id];
@@ -109,6 +112,26 @@ export default function AdminClient() {
     } catch (error) {
       console.error("Failed to update points:", error);
       alert("포인트 업데이트 중 오류가 발생했습니다.");
+    }
+  };
+
+  const setRehearsalAccess = async (member: Member) => {
+    setUpdatingRehearsal(member.id);
+    try {
+      const res = await fetch(`/api/admin/members/${member.id}/rehearsal`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ allowed: !member.rehearsalAllowed }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "연습실 권한을 변경하지 못했습니다.");
+      setMembers(current => current.map(m =>
+        m.id === member.id ? { ...m, rehearsalAllowed: data.allowed } : m
+      ));
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "연습실 권한을 변경하지 못했습니다.");
+    } finally {
+      setUpdatingRehearsal(null);
     }
   };
 
@@ -312,6 +335,16 @@ export default function AdminClient() {
                       }`}>
                         {member.role}
                       </span>
+                      {typeof member.rehearsalAllowed === "boolean" && (
+                        <div className="mt-3 space-y-1 whitespace-nowrap">
+                          <p className="text-xs font-bold">합주 연습실 · {member.rehearsalAllowed ? "허용됨" : "미허용"}</p>
+                          <Button size="sm" disabled={updatingRehearsal !== null}
+                            aria-label={`${member.name || member.username} 합주 연습실 권한 ${member.rehearsalAllowed ? "회수" : "부여"}`}
+                            onClick={() => setRehearsalAccess(member)}>
+                            {updatingRehearsal === member.id ? "저장 중…" : member.rehearsalAllowed ? "권한 회수" : "권한 부여"}
+                          </Button>
+                        </div>
+                      )}
                     </td>
                     <td className="p-4">
                       {member.position ? <PositionBadges positionStr={member.position} /> : <span className="text-xs text-gray-800 font-bold">-</span>}
