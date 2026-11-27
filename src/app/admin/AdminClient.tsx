@@ -337,9 +337,9 @@ export default function AdminClient() {
                       </span>
                       {typeof member.rehearsalAllowed === "boolean" && (
                         <div className="mt-3 space-y-1 whitespace-nowrap">
-                          <p className="text-xs font-bold">합주 연습실 · {member.rehearsalAllowed ? "허용됨" : "미허용"}</p>
+                          <p className="text-xs font-bold">합주 싱크 연습 · {member.rehearsalAllowed ? "허용됨" : "미허용"}</p>
                           <Button size="sm" disabled={updatingRehearsal !== null}
-                            aria-label={`${member.name || member.username} 합주 연습실 권한 ${member.rehearsalAllowed ? "회수" : "부여"}`}
+                            aria-label={`${member.name || member.username} 합주 싱크 연습 권한 ${member.rehearsalAllowed ? "회수" : "부여"}`}
                             onClick={() => setRehearsalAccess(member)}>
                             {updatingRehearsal === member.id ? "저장 중…" : member.rehearsalAllowed ? "권한 회수" : "권한 부여"}
                           </Button>

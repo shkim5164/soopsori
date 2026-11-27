@@ -17,7 +17,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     return Response.json({ error: "관리자만 연습실 권한을 변경할 수 있습니다." }, { status: 403 });
   }
   if (!rehearsalAppOrigin()) {
-    return Response.json({ error: "합주 연습실 연결 설정을 확인해 주세요." }, { status: 503 });
+    return Response.json({ error: "합주 싱크 연습 연결 설정을 확인해 주세요." }, { status: 503 });
   }
   const body = await req.json().catch(() => null);
   if (typeof body?.allowed !== "boolean") {

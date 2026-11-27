@@ -28,6 +28,10 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, status } = useSession();
+  const rehearsalHref = session?.user.rehearsalHref;
+  const links = rehearsalHref
+    ? [...navLinks, { href: rehearsalHref, label: "합주 싱크 연습", icon: "🎶", external: false }]
+    : navLinks;
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -67,7 +71,7 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 bg-white neo-divider">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-3 lg:gap-4 h-20">
           {/* Logo */}
           <Link
@@ -81,21 +85,22 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden min-[1120px]:flex flex-1 justify-evenly items-center gap-2 xl:gap-3">
-            {navLinks.map((link) => {
+          <div className="hidden min-[1240px]:flex flex-1 justify-evenly items-center gap-2 min-[1440px]:gap-3">
+            {links.map((link) => {
               const isActive = pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch={link.href === rehearsalHref ? false : undefined}
                   target={link.external ? "_blank" : undefined}
                   rel={link.external ? "noopener noreferrer" : undefined}
-                  className={`px-2 xl:px-3 py-1.5 xl:py-2 font-bold text-xs xl:text-sm whitespace-nowrap lowercase border-2 border-black rounded-full transition-all ${isActive
+                  className={`px-2 min-[1440px]:px-3 py-1.5 min-[1440px]:py-2 font-bold text-xs min-[1440px]:text-sm whitespace-nowrap lowercase border-2 border-black rounded-full transition-all ${isActive
                       ? "bg-neo-pink text-white neo-shadow-sm translate-x-[2px] translate-y-[2px]"
                       : "bg-white text-black neo-shadow hover:translate-x-[2px] hover:translate-y-[2px] hover:neo-shadow-sm hover:bg-neo-yellow hover:text-black"
                     }`}
                 >
-                  <span className="mr-1">{link.icon}</span>
+                  <span aria-hidden="true" className="mr-1">{link.icon}</span>
                   {link.label}
                 </Link>
               );
@@ -277,8 +282,10 @@ export default function Navbar() {
 
             {/* Mobile Menu Button */}
             <button
+              aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
+              aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(!mobileOpen)}
-              className={getButtonClasses({ variant: "secondary", size: "icon", className: "min-[1120px]:hidden rounded-none" })}
+              className={getButtonClasses({ variant: "secondary", size: "icon", className: "min-[1240px]:hidden rounded-none" })}
             >
               <svg className="w-6 h-6 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 {mobileOpen ? (
@@ -294,14 +301,15 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="min-[1120px]:hidden border-t-4 border-black bg-white animate-fade-in-up max-h-[calc(100vh-5rem)] overflow-y-auto">
+        <div className="min-[1240px]:hidden border-t-4 border-black bg-white animate-fade-in-up max-h-[calc(100vh-5rem)] overflow-y-auto">
           <div className="px-4 py-4 flex flex-col gap-2">
-            {navLinks.map((link) => {
+            {links.map((link) => {
               const isActive = pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch={link.href === rehearsalHref ? false : undefined}
                   target={link.external ? "_blank" : undefined}
                   rel={link.external ? "noopener noreferrer" : undefined}
                   onClick={() => {
@@ -312,7 +320,7 @@ export default function Navbar() {
                       : "bg-white text-black neo-shadow hover:bg-neo-yellow hover:text-black hover:translate-x-[2px] hover:translate-y-[2px] hover:neo-shadow-sm"
                     }`}
                 >
-                  <span className="mr-2">{link.icon}</span>
+                  <span aria-hidden="true" className="mr-2">{link.icon}</span>
                   {link.label}
                 </Link>
               );

@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { rehearsalAppOrigin } from "@/lib/rehearsal";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -53,9 +54,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async session({ session, token }) {
       if (token?.id) {
+        const rehearsalOrigin = rehearsalAppOrigin();
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { id: true, username: true, name: true, role: true, points: true, position: true, image: true },
+          select: {
+            id: true, username: true, name: true, role: true, points: true, position: true, image: true,
+            rehearsalGrant: !!rehearsalOrigin && { select: { userId: true } },
+          },
         });
         if (dbUser) {
           session.user.id = dbUser.id;
@@ -64,6 +69,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           session.user.points = dbUser.points;
           session.user.position = dbUser.position;
           session.user.image = dbUser.image;
+          if (rehearsalOrigin && dbUser.rehearsalGrant) {
+            session.user.rehearsalHref = `${rehearsalOrigin}/api/soopsori/start`;
+          }
         }
       }
       return session;

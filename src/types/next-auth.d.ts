@@ -10,6 +10,7 @@ declare module "next-auth" {
       role: string;
       points: number;
       position?: string | null;
+      rehearsalHref?: string;
     };
   }
 }

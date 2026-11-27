@@ -88,7 +88,7 @@ export async function rehearsalServiceRequest(
   handle: (body: Record<string, unknown>) => Promise<Response>,
 ) {
   const secret = process.env.REHEARSAL_SSO_SECRET;
-  if (!secret || !rehearsalAppOrigin()) return rehearsalJson({ error: "합주 연습실 연동 설정이 필요합니다." }, 503);
+  if (!secret || !rehearsalAppOrigin()) return rehearsalJson({ error: "합주 싱크 연습 연동 설정이 필요합니다." }, 503);
   if (!timingSafeEqual(digest(req.headers.get("authorization") ?? ""), digest(`Bearer ${secret}`))) {
     return rehearsalJson({ error: "서비스 인증이 필요합니다." }, 401);
   }

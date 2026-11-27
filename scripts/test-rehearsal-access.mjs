@@ -98,7 +98,7 @@ try {
   const lastToken = await issuer.exchangeRehearsalCode(await issue(), verifier);
   await pool.query('DELETE FROM "User" WHERE "id" = $1', [userId]);
   assert.equal(await issuer.rehearsalMember(lastToken), null);
-  console.log("합주 연습실 코드 교환·동시 재사용·만료·로그아웃·권한 회수 및 재부여·회원 삭제 검증 통과");
+  console.log("합주 싱크 연습 코드 교환·동시 재사용·만료·로그아웃·권한 회수 및 재부여·회원 삭제 검증 통과");
 } finally {
   await prisma.$disconnect();
   await pool.query(`DROP SCHEMA "${schema}" CASCADE`);
