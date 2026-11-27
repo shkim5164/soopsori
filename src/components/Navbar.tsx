@@ -271,12 +271,6 @@ export default function Navbar() {
                 >
                   로그인
                 </Link>
-                <Link
-                  href="/register"
-                  className={getButtonClasses({ variant: "primary", size: "sm", className: "h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm" })}
-                >
-                  회원가입
-                </Link>
               </div>
             )}
 

@@ -69,7 +69,7 @@ export default async function HomePage() {
         {!session && (
           <div className="mt-8">
             <Link href="/login" className="neo-btn neo-btn-primary text-xl px-8 py-4">
-              JOIN THE CREW
+              회원 로그인
             </Link>
           </div>
         )}

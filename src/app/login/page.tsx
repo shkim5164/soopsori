@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -102,17 +101,9 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-4 pt-4 text-center">
-            <p className="text-sm text-gray-800 font-bold">
-              아직 계정이 없으신가요?{" "}
-              <Link
-                href="/register"
-                className="text-neo-pink font-black hover:text-neo-pink font-black font-medium transition-colors"
-              >
-                회원가입
-              </Link>
-            </p>
-          </div>
+          <p className="mt-4 pt-4 text-center text-sm text-gray-800 font-bold">
+            계정이 필요하면 숲소리 관리자에게 문의해 주세요.
+          </p>
         </div>
       </div>
     </div>

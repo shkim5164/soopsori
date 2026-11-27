@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col font-sans bg-white text-black border-8 border-black">
         <div className="marquee-container">
           <div className="marquee-content">
-            🎵 WELCOME TO SOOPSORI 🎵 GET READY TO ROCK 🎵 JOIN THE CREW 🎵 WELCOME TO SOOPSORI 🎵 GET READY TO ROCK 🎵 JOIN THE CREW 🎵
+            🎵 WELCOME TO SOOPSORI 🎵 GET READY TO ROCK 🎵 WELCOME TO SOOPSORI 🎵 GET READY TO ROCK 🎵
           </div>
         </div>
         <Providers>

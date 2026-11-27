@@ -6,13 +6,13 @@
 
 | 기능 | 화면 | 서버 처리 / 공통 코드 |
 | --- | --- | --- |
-| 로그인·회원가입 | `src/app/login`, `src/app/register` | `src/auth.ts`, `src/app/api/auth`, `src/types/next-auth.d.ts` |
+| 회원 로그인 | `src/app/login` | `src/auth.ts`, `src/app/api/auth`, `src/types/next-auth.d.ts` |
 | 곡·세션·좋아요·댓글 | `src/app/songs` | `src/app/api/songs`, `src/components/CreateSongModal.tsx` |
 | 밴드·구성원 | `src/app/bands` | `src/app/api/bands`, `src/components/BandPicker.tsx`, `src/lib/bands.ts` |
 | 모임·출석·세트리스트·정산 | `src/app/meetings` | `src/app/api/meetings` |
 | 클래스 | `src/app/classes` | `src/app/classes/actions.ts` (Server Actions) |
 | 회원·프로필·포인트 | `src/app/members`, `src/app/profile` | `src/app/api/members` |
-| 관리자 | `src/app/admin` | `src/app/api/admin` |
+| 관리자 전용 회원 추가·관리 | `src/app/admin` | `src/app/api/admin/members` |
 | 합주 싱크 연습 입장 권한 | 내비게이션의 합주 싱크 연습 버튼, 관리자 회원 목록 | `src/app/api/admin/members/[id]/rehearsal`, `src/app/api/rehearsal`, `src/lib/rehearsal.ts` |
 | 합주실·리뷰·지도 | `src/app/studios` | `src/app/api/studios`, 지도 스크립트는 `src/app/layout.tsx` |
 | 공지·알림 | `src/app/notices`, `src/components/Navbar.tsx` | `src/app/api/notices`, `src/app/api/notifications` |
