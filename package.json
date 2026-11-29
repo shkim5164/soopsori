@@ -9,7 +9,8 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "npm run lint && npm run build"
+    "check": "npm run lint && npm run build",
+    "deploy:production": "sh scripts/deploy-production.sh"
   },
   "allowScripts": {
     "@prisma/engines": true,

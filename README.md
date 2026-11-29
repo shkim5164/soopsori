@@ -24,6 +24,7 @@ npm run dev
 | `npm run typecheck` | Next.js 라우트 타입 생성 후 TypeScript 검사 |
 | `npm run build` | 프로덕션 빌드 |
 | `npm run check` | lint → build 통합 검증 |
+| `npm run deploy:production` | `main` 검증 후 두 GitHub 원격에 순서대로 푸시하고 Vercel 운영 배포 시작 |
 | `npm start` | 빌드 결과 실행 |
 
 커밋 및 origin/deploy 푸시 전에는 lint와 build가 통과해야 합니다. 밴드 API와 세트리스트의 모의 DB 회귀 검증은 `node scripts/test-bands.mjs`로 실행합니다. 실제 DB·브라우저 통합 테스트는 별도 확인이 필요합니다.

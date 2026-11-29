@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Repository Workflow Rules
 - 커밋 시 author와 committer 이메일은 모두 `gk457@naver.com`을 사용한다. 커밋 전에 `git var GIT_AUTHOR_IDENT`와 `git var GIT_COMMITTER_IDENT`로 실제 적용될 이메일을 확인한다.
 - 항상 깃 커밋 및 푸쉬(origin과 deploy 모두)를 수행하기 전에 `npm run lint`와 `npm run build`를 실행하여 코드를 검증해야 합니다. 에러가 발생하면 반드시 수정한 후 커밋해야 합니다.
-- 운영 배포 시 검증한 커밋을 `origin/main`, `deploy/main` 순서로 푸시한다. 배포 후 두 원격 브랜치와 `soopsori.vercel.app`의 Vercel Production 배포가 모두 같은 커밋 SHA를 가리키는지 확인한다.
+- 운영 배포는 `main`에서 `npm run deploy:production`으로 실행한다. 이 명령은 lint와 build를 통과한 커밋을 `origin/main`, `deploy/main` 순서로 푸시하고 두 원격 SHA를 확인한다. `deploy/main`의 푸시로 시작된 Vercel Production 배포가 완료되면 `soopsori.vercel.app`이 같은 커밋 SHA를 가리키는지 확인한다.
 
 
 ## 프로젝트 맥락과 읽기 순서
