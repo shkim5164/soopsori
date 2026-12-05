@@ -30,7 +30,9 @@
 2. 숲소리에 `REHEARSAL_APP_URL`, 연습실에 `SOOPSORI_URL`(숲소리의 HTTPS 원점)을 설정합니다. 연습실의 `BETTER_AUTH_URL`과 숲소리의 `REHEARSAL_APP_URL`은 같은 연습실 주소여야 합니다. 양쪽에 같은 `REHEARSAL_SSO_SECRET`을 설정한 뒤 각 앱을 배포합니다.
 3. 숲소리 관리자 화면의 회원 목록에서 **합주 싱크 연습 → 권한 부여**를 선택합니다. 회원이 숲소리 내비게이션에서 **합주 싱크 연습**을 누르면 숲소리 계정으로 입장합니다. **권한 회수**는 발급된 연습실 코드와 세션도 삭제합니다. 재부여 후에는 새로 입장합니다.
 
-코드 교환·만료·회수 검증은 테스트 전용 루프백 PostgreSQL 연결을 `TEST_REHEARSAL_DATABASE_URL`로 지정하고 `node scripts/test-rehearsal-access.mjs`로 실행합니다.
+연습실 서버는 `POST /api/rehearsal/songs`에 서비스 인증 헤더와 회원의 연습실 세션 `token`을 보내 숲소리 곡 목록을 최신 등록순으로 조회합니다. 요청 본문에 `songId`를 추가하면 해당 곡만 조회합니다. 숲소리 곡 목록과 동일하게 일반 합주곡과 밴드곡을 포함합니다. 곡 ID, 제목, 아티스트, 유튜브 링크, 밴드 이름, 파트와 파트 설명만 전달하며 매 요청마다 이용 권한을 확인합니다.
+
+코드 교환·만료·회수와 곡 조회 검증은 테스트 전용 루프백 PostgreSQL 연결을 `TEST_REHEARSAL_DATABASE_URL`로 지정하고 `node scripts/test-rehearsal-access.mjs`로 실행합니다.
 
 현재 저장소에는 Prisma 스키마가 있으며 마이그레이션 이력과 seed는 없습니다. 신규 **일회용 개발 DB**를 준비한 경우에만 연결 대상을 확인하고 아래 명령으로 스키마를 적용할 수 있습니다.
 
