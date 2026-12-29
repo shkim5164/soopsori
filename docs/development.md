@@ -15,6 +15,10 @@
 | `NEXT_PUBLIC_NAVER_MAP_CLIENT_ID` | 브라우저 지도 SDK와 서버 지오코딩의 클라이언트 ID |
 | `NAVER_MAP_CLIENT_SECRET` | 서버 지오코딩 비밀키 |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob 이미지 업로드 |
+| `VIDEO_WORKER_URL` | 숲소리 서버에서 사용할 영상 Worker의 HTTPS 원점. 로컬 개발은 루프백 HTTP 허용 |
+| `VIDEO_WORKER_SECRET` | 숲소리 서버와 Worker가 공유하는 영상 전용 무작위 비밀값. 최소 32자 |
+| `SOOPSORI_ORIGIN` | 영상 Worker에서 브라우저 요청을 허용할 숲소리 원점. `workers/videos/wrangler.jsonc`에 설정 |
+| `TEST_VIDEO_DATABASE_URL` | 영상 API 테스트용 일회용 로컬 PostgreSQL 연결. 쿼리 문자열 없이 지정 |
 
 런타임 우선순위는 `POSTGRES_PRISMA_URL` → `POSTGRES_URL` → `DATABASE_URL`, CLI는 `POSTGRES_URL_NON_POOLING` → `DATABASE_URL`입니다. 서로 다른 DB를 가리키지 않도록 확인합니다. 현재 런타임은 URL 쿼리 문자열을 제거하고 TLS 연결을 설정하므로 TLS 미지원 로컬 PostgreSQL은 그대로 사용할 수 없습니다.
 
@@ -23,6 +27,10 @@
 지도·업로드 기능을 사용하려면 해당 서비스 키가 필요합니다. Auth secret은 예를 들어 `openssl rand -base64 32`로 생성하여 로컬 환경에 저장합니다.
 
 ## DB 준비
+
+### 공연 영상
+
+영상 환경 변수를 비워 두면 회원 메뉴에서 영상 기능이 숨겨지고 관리자는 `/admin/videos`에서 기기 파일로 미리 볼 수 있습니다. 실제 업로드를 활성화하기 전, 기존 DB에는 `prisma/changes/20261229_performance_videos.sql`을 한 번 적용하여 영상과 댓글 테이블을 준비합니다. [설정과 검증 순서](videos.md)에서 Worker, 비공개 R2, 로컬 테스트 절차를 확인하세요.
 
 ### 합주 싱크 연습 연동
 
@@ -55,6 +63,8 @@ npx prisma generate
 npm run typecheck
 node scripts/test-setlist-order.mjs # 세트리스트 순서 변경 권한·입력·충돌 회귀 검증
 node scripts/test-bands.mjs # DB 없이 밴드 API와 세트리스트 그룹 회귀 검증
+node --test workers/videos/worker.test.mjs scripts/test-video-client.mjs # 업로드, 재생, 댓글 시각
+node scripts/test-videos.mjs # TEST_VIDEO_DATABASE_URL 필요. 임시 스키마에서 권한과 9GB 동시 예약 검증
 npm run check
 ```
 

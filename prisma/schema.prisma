@@ -35,6 +35,7 @@ model User {
   songSessions        SongSession[]
   songLikes           SongLike[]
   songComments        SongComment[]
+  videoComments       VideoComment[]
   pointHistories      PointHistory[]
   meetingAttendances  MeetingAttendance[]
   meetingParticipants MeetingParticipant[]
@@ -114,6 +115,38 @@ model Meeting {
 
   meetingSongs MeetingSong[]
   attendances  MeetingAttendance[]
+  videos       PerformanceVideo[]
+}
+
+model PerformanceVideo {
+  id        String   @id @default(cuid())
+  title     String
+  kind      String   // SONG | FULL
+  meetingId String?
+  meeting   Meeting? @relation(fields: [meetingId], references: [id], onDelete: SetNull)
+  chapters  Json     // 시작 초, 제목, 선택한 곡·밴드 정보와 원본 세트리스트 항목 ID(선택)
+  duration  Float    // seconds
+  size      BigInt   // bytes, including reservations
+  uploadId  String?
+  status    String   @default("PENDING") // PENDING | READY
+  createdAt DateTime @default(now())
+  comments  VideoComment[]
+
+  @@index([meetingId])
+}
+
+model VideoComment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+
+  videoId String
+  video   PerformanceVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, createdAt, id])
+  @@index([userId])
 }
 
 model MeetingSong {

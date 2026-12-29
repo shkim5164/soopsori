@@ -8,6 +8,7 @@ import { formatDateTime, getPositionLabel, getPositionBadgeClass, formatDateForI
 import Link from "next/link";
 import { groupSetlistInOrder } from "@/lib/setlist";
 import SetlistOrderEditor from "@/components/SetlistOrderEditor";
+import { getButtonClasses } from "@/components/ui/Button";
 
 interface Meeting {
   id: string;
@@ -268,9 +269,16 @@ export default function MeetingDetailPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <Link href="/meetings" className="text-sm text-gray-800 font-bold hover:text-neo-pink font-black transition-colors mb-6 inline-block">
-        ← 모임 목록
-      </Link>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Link href="/meetings" className="text-sm text-gray-800 font-black hover:text-neo-pink transition-colors">
+          ← 모임 목록
+        </Link>
+        {session?.user?.videosEnabled && (
+          <Link href={`/videos?meetingId=${encodeURIComponent(meeting.id)}`} className={getButtonClasses({ size: "sm" })}>
+            <span aria-hidden="true" className="mr-1">▶</span> 공연 영상
+          </Link>
+        )}
+      </div>
 
       {/* Header */}
       <div className="neo-card p-6 mb-6 animate-fade-in-up">

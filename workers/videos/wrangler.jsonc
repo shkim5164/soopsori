@@ -1,0 +1,13 @@
+{
+  "name": "soopsori-videos",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "SOOPSORI_ORIGIN": "https://soopsori.vercel.app" },
+  "secrets": { "required": ["VIDEO_WORKER_SECRET"] },
+  "r2_buckets": [
+    { "binding": "VIDEOS", "bucket_name": "soopsori-videos" }
+  ]
+}

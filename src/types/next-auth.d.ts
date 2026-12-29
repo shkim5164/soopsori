@@ -11,6 +11,7 @@ declare module "next-auth" {
       points: number;
       position?: string | null;
       rehearsalHref?: string;
+      videosEnabled?: boolean;
     };
   }
 }

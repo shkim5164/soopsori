@@ -252,6 +252,9 @@ export default function AdminClient() {
           <p className="text-gray-800 font-bold mt-1">
             전체 회원 목록을 확인하고, 회원을 추가/수정/삭제 및 포인트를 관리할 수 있습니다.
           </p>
+          <Link href="/admin/videos" className="mt-3 inline-block font-bold underline underline-offset-4">
+            공연 영상 미리보기 ↗
+          </Link>
         </div>
         <button
           onClick={openAddModal}

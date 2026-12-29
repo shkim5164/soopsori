@@ -11,6 +11,7 @@ import { getButtonClasses } from "@/components/ui/Button";
 const navLinks = [
   { href: "/songs", label: "곡 목록", icon: "🎵" },
   { href: "/meetings", label: "모임", icon: "📅" },
+  { href: "/videos", label: "공연 영상", icon: "🎬" },
   { href: "/bands", label: "밴드", icon: "🎸" },
   { href: "/members", label: "회원", icon: "👥" },
   { href: "/notices", label: "공지", icon: "📢" },
@@ -29,11 +30,10 @@ export default function Navbar() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const rehearsalHref = session?.user.rehearsalHref;
-  const links = rehearsalHref
-    ? [...navLinks, { href: rehearsalHref, label: "합주 싱크 연습", icon: "🎶", external: false }]
-    : navLinks;
+  const links = navLinks.filter(link => link.href !== "/videos" || session?.user.videosEnabled);
+  if (rehearsalHref) links.push({ href: rehearsalHref, label: "합주 싱크 연습", icon: "🎶", external: false });
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   const [notifOpen, setNotifOpen] = useState(false);
@@ -71,21 +71,21 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 bg-white neo-divider">
-      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 lg:gap-4 h-20">
+      <div className="max-w-[96rem] mx-auto px-2 min-[390px]:px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-1 min-[390px]:gap-3 lg:gap-4 h-20">
           {/* Logo */}
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-2 group shrink-0"
           >
-            <div className="font-black text-2xl sm:text-3xl tracking-tighter lowercase px-2 sm:px-3 py-1 bg-neo-yellow border-2 border-black neo-shadow hover:translate-x-[2px] hover:translate-y-[2px] hover:neo-shadow-sm transition-all text-black">
+            <div className="font-black text-xl min-[390px]:text-2xl sm:text-3xl tracking-tighter lowercase px-2 sm:px-3 py-1 bg-neo-yellow border-2 border-black neo-shadow hover:translate-x-[2px] hover:translate-y-[2px] hover:neo-shadow-sm transition-all text-black">
               soopsori
             </div>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden min-[1240px]:flex flex-1 justify-evenly items-center gap-2 min-[1440px]:gap-3">
+          <div className="hidden min-[1240px]:flex flex-1 justify-evenly items-center gap-2">
             {links.map((link) => {
               const isActive = pathname.startsWith(link.href);
               return (
@@ -95,12 +95,12 @@ export default function Navbar() {
                   prefetch={link.href === rehearsalHref ? false : undefined}
                   target={link.external ? "_blank" : undefined}
                   rel={link.external ? "noopener noreferrer" : undefined}
-                  className={`px-2 min-[1440px]:px-3 py-1.5 min-[1440px]:py-2 font-bold text-xs min-[1440px]:text-sm whitespace-nowrap lowercase border-2 border-black rounded-full transition-all ${isActive
+                  className={`px-2 py-1.5 min-[1440px]:py-2 font-bold text-xs 2xl:text-sm whitespace-nowrap lowercase border-2 border-black rounded-full transition-all ${isActive
                       ? "bg-neo-pink text-white neo-shadow-sm translate-x-[2px] translate-y-[2px]"
                       : "bg-white text-black neo-shadow hover:translate-x-[2px] hover:translate-y-[2px] hover:neo-shadow-sm hover:bg-neo-yellow hover:text-black"
                     }`}
                 >
-                  <span aria-hidden="true" className="mr-1">{link.icon}</span>
+                  <span aria-hidden="true" className="hidden min-[1440px]:inline mr-1">{link.icon}</span>
                   {link.label}
                 </Link>
               );
@@ -108,11 +108,11 @@ export default function Navbar() {
           </div>
 
           {/* User Area */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 min-[390px]:gap-3">
             {status === "loading" ? (
               <div className="w-10 h-10 rounded-full skeleton" />
             ) : session?.user ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5 min-[390px]:gap-3">
                 {/* Theme Toggle */}
                 <button
                   onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}

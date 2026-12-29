@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { rehearsalAppOrigin } from "@/lib/rehearsal";
+import { videoConfig } from "@/lib/video-config";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -69,6 +70,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           session.user.points = dbUser.points;
           session.user.position = dbUser.position;
           session.user.image = dbUser.image;
+          session.user.videosEnabled = ["MEMBER", "ADMIN"].includes(dbUser.role) && !!videoConfig();
           if (rehearsalOrigin && dbUser.rehearsalGrant) {
             session.user.rehearsalHref = `${rehearsalOrigin}/api/soopsori/start`;
           }
